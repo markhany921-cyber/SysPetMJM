@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SysPet — System Companion</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">🐾</div><div><strong>SysPet</strong><small>YOUR SYSTEM COMPANION</small></div></div>
+      <div class="top-status"><span class="pulse"></span><span id="connection">Connecting to system…</span><span class="separator">·</span><span id="last-update">Waiting for data</span></div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">LIVE SYSTEM COMPANION</div>
+          <h1>Your PC has a<br><span>personality.</span></h1>
+          <p>SysPet turns your hardware health into a living companion. Watch its mood change as your system changes.</p>
+          <div class="mood-pill"><span id="mood-dot"></span><span id="mood-label">CURIOUS</span><span class="pill-divider">/</span><span id="mood-description">Checking your system</span></div>
+          <div class="speech"><span class="speech-icon">“</span><span id="pet-message">I'm checking your system. Give me a moment!</span></div>
+        </div>
+        <div class="pet-stage">
+          <div class="stage-glow"></div>
+          <div id="pet-canvas" aria-label="Animated 3D SysPet character"></div>
+          <div class="stage-caption"><span class="stage-dot"></span><span id="pet-name">THE FOX</span><span class="stage-caption-muted">· 3D COMPANION</span></div>
+        </div>
+      </section>
+
+      <section class="metrics-section">
+        <div class="section-heading"><div><div class="eyebrow">HARDWARE OVERVIEW</div><h2>System vitals</h2></div><span class="section-note">Refreshes automatically</span></div>
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-top"><span class="metric-icon cpu">◈</span><span class="metric-name">CPU USAGE</span><span class="metric-state" id="cpu-state">—</span></div><div class="metric-value"><span id="cpu-value">—</span><small>%</small></div><div class="bar"><i id="cpu-bar"></i></div><div class="metric-foot"><span>Processor load</span><span id="cpu-detail">Waiting for data</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-icon ram">▦</span><span class="metric-name">MEMORY</span><span class="metric-state" id="ram-state">—</span></div><div class="metric-value"><span id="ram-value">—</span><small>%</small></div><div class="bar"><i id="ram-bar"></i></div><div class="metric-foot"><span>RAM used</span><span id="ram-detail">Waiting for data</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-icon disk">▤</span><span class="metric-name">DISK SPACE</span><span class="metric-state" id="disk-state">—</span></div><div class="metric-value"><span id="disk-value">—</span><small>%</small></div><div class="bar"><i id="disk-bar"></i></div><div class="metric-foot"><span>Storage used</span><span id="disk-detail">Waiting for data</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-icon gpu">⬡</span><span class="metric-name">GPU DEVICE</span><span class="metric-state" id="gpu-state">N/A</span></div><div class="metric-value gpu-text" id="gpu-value">Not reported</div><div class="bar"><i id="gpu-bar"></i></div><div class="metric-foot"><span id="gpu-vendor">NVIDIA / AMD</span><span id="gpu-detail">No GPU data</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-icon cpu">⌁</span><span class="metric-name">LOAD AVERAGE</span><span class="metric-state">LIVE</span></div><div class="metric-value"><span id="load-value">—</span></div><div class="metric-foot"><span>1-minute load</span><span id="process-count">— processes</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-icon ram">⇅</span><span class="metric-name">NETWORK</span><span class="metric-state">LIVE</span></div><div class="metric-value gpu-text" id="network-value">—</div><div class="metric-foot"><span>Received / sent</span><span id="network-detail">Bytes</span></div></article>
+        </div>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel temperature-panel"><div class="panel-heading"><div><div class="eyebrow">THERMAL STATUS</div><h2>Temperature</h2></div><span class="panel-icon">⌁</span></div><div class="temperature-reading"><strong id="temp-value">—</strong><span>°C</span><small id="temp-status">Sensor data unavailable</small></div><div class="temp-track"><i id="temp-bar"></i></div><p class="panel-hint">Temperature is shown only when your collector provides a valid sensor reading.</p></article>
+        <article class="panel prediction-panel"><div class="panel-heading"><div><div class="eyebrow">BRAIN INSIGHT</div><h2>Prediction</h2></div><span class="prediction-badge" id="prediction-mood">WAITING</span></div><p class="prediction-text" id="prediction-reason">Waiting for the Brain service to publish a prediction.</p><div class="prediction-bottom"><span>Forecast horizon</span><strong id="prediction-horizon">—</strong></div></article>
+        <article class="panel alerts-panel"><div class="panel-heading"><div><div class="eyebrow">RECENT ACTIVITY</div><h2>Alerts</h2></div><span class="alert-count" id="alert-count">0</span></div><div id="alerts-list" class="alerts-list"><div class="empty-state">No alert data loaded yet.</div></div></article>
+      </section>
+      <footer><span>SYSPET <b>·</b> HARDWARE WITH A HEART</span><span>Local monitoring · No Docker required.</span></footer>
+    </main>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
