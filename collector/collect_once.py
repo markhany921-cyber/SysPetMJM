@@ -86,7 +86,18 @@ def once():
     drive = Path.cwd().anchor or "/"
     disk = psutil.disk_usage(drive)
 
-    net = psutil.net_io_counters()
+    # Measure network speed over a one-second interval
+    net_before = psutil.net_io_counters()
+    time.sleep(1)
+    net_after = psutil.net_io_counters()
+
+    network_rx_speed = (
+        net_after.bytes_recv - net_before.bytes_recv
+    ) / 1024**2
+
+    network_tx_speed = (
+        net_after.bytes_sent - net_before.bytes_sent
+    ) / 1024**2
 
     try:
         load = psutil.getloadavg()[0]
@@ -117,8 +128,10 @@ def once():
 
         "load": round(load, 2),
 
-        "network_rx": net.bytes_recv,
-        "network_tx": net.bytes_sent,
+        "network_rx": net_after.bytes_recv,
+        "network_tx": net_after.bytes_sent,
+        "network_rx_speed_mbps": round(network_rx_speed, 3),
+        "network_tx_speed_mbps": round(network_tx_speed, 3),
 
         "process_count": len(psutil.pids()),
 
@@ -132,8 +145,6 @@ def once():
         encoding="utf-8"
     )
 
-    # Keep Windows history separate if the old CSV
-    # uses a different Linux schema.
     history = HISTORY
 
     if history.exists():
@@ -157,6 +168,8 @@ def once():
     print("GPU:", gpu["gpu_name"])
     print("Temperature:", gpu["gpu_temperature"])
     print("Usage:", gpu["gpu_utilization"], "%")
+    print("Download speed:", data["network_rx_speed_mbps"], "MB/s")
+    print("Upload speed:", data["network_tx_speed_mbps"], "MB/s")
 
 
 if __name__ == "__main__":
