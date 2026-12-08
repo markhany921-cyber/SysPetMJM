@@ -104,34 +104,29 @@ function setMetric(prefix, value, detail = '') {
 }
 
 function chooseMood(c, p, sl, alerts) {
-    const explicit = (c?.mood || '').toLowerCase();
-
-    if (moodInfo[explicit]) return explicit;
-
-    if (alerts?.some(x => x.includes('WARNING'))) return 'scared';
-
-    if (sl?.sleeping) return 'sleeping';
-
     const cpu = first(c, ['cpu', 'cpu_percent', 'cpu_usage']);
     const ram = first(c, ['memory_used', 'ram_used', 'memory_percent']);
     const disk = first(c, ['disk_used', 'disk_percent']);
     const temp = first(c, ['temperature', 'cpu_temperature']);
 
+    const securityAlert = alerts?.some(x =>
+        /failed-login|failed login|authentication failure|unauthorized|suspicious activity/i.test(String(x))
+    );
+
+    if (securityAlert) return 'scared';
+
     if (temp !== null && temp >= 80) return 'feverish';
     if (disk !== null && disk >= 90) return 'hungry';
     if (cpu !== null && cpu >= 70) return 'tired';
+
+    if (sl?.sleeping) return 'sleeping';
 
     if (p?.mood === 'worried' || p?.state === 'TROUBLE') {
         return 'worried';
     }
 
-    if (cpu !== null || ram !== null || disk !== null) {
-        return 'happy';
-    }
-
     return 'happy';
 }
-
 function render(c, p, alerts, sl, history) {
     if (c) {
         const cpu = first(c, ['cpu', 'cpu_percent', 'cpu_usage']);
