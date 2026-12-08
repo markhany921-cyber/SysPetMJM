@@ -1,3 +1,4 @@
+
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const $ = id => document.getElementById(id);
@@ -103,38 +104,30 @@ function setMetric(prefix, value, detail = '') {
 }
 
 function chooseMood(c, p, sl, alerts) {
-    const explicit = (c?.mood || '').toLowerCase();
-
-    if (moodInfo[explicit]) return explicit;
-
-    if (alerts?.some(x => x.includes('WARNING'))) return 'scared';
-
-    if (sl?.sleeping) return 'sleeping';
-
     const cpu = first(c, ['cpu', 'cpu_percent', 'cpu_usage']);
     const ram = first(c, ['memory_used', 'ram_used', 'memory_percent']);
     const disk = first(c, ['disk_used', 'disk_percent']);
     const temp = first(c, ['temperature', 'cpu_temperature']);
 
+    const securityAlert = alerts?.some(x =>
+        /failed-login|failed login|authentication failure|unauthorized|suspicious activity/i.test(String(x))
+    );
+
+    if (securityAlert) return 'scared';
+
     if (temp !== null && temp >= 80) return 'feverish';
-
     if (disk !== null && disk >= 90) return 'hungry';
-
     if (cpu !== null && cpu >= 70) return 'tired';
+
+    if (sl?.sleeping) return 'sleeping';
 
     if (p?.mood === 'worried' || p?.state === 'TROUBLE') {
         return 'worried';
     }
 
-    if (cpu !== null || ram !== null || disk !== null) {
-        return 'happy';
-    }
-
     return 'happy';
 }
-
 function render(c, p, alerts, sl, history) {
-
     if (c) {
         const cpu = first(c, ['cpu', 'cpu_percent', 'cpu_usage']);
         const ram = first(c, ['memory_used', 'ram_used', 'memory_percent']);
@@ -231,15 +224,23 @@ function render(c, p, alerts, sl, history) {
     $('process-count').textContent =
         `${c?.process_count ?? '—'} processes`;
 
+    const downloadSpeed = first(c, ['network_rx_speed_mbps']);
+    const uploadSpeed = first(c, ['network_tx_speed_mbps']);
+
     $('network-value').textContent =
-        c?.network_rx != null
-            ? `${(c.network_rx / 1048576).toFixed(1)} MB`
+        downloadSpeed !== null
+            ? `${downloadSpeed.toFixed(3)} MB/s`
             : '—';
 
     $('network-detail').textContent =
-        c?.network_tx != null
-            ? `Sent ${(c.network_tx / 1048576).toFixed(1)} MB`
-            : 'Bytes';
+        uploadSpeed !== null
+            ? `Upload: ${uploadSpeed.toFixed(3)} MB/s`
+            : 'Upload speed unavailable';
+
+    $('network-detail').textContent +=
+        c?.network_rx != null
+            ? ` · Received ${(c.network_rx / 1048576).toFixed(1)} MB`
+            : '';
 
     $('cpu-detail').textContent =
         `Load ${c?.load ?? '—'} · ${c?.process_count ?? '—'} processes`;
@@ -308,11 +309,6 @@ async function load() {
 setInterval(load, 3000);
 load();
 
-
-// ======================================
-// PROCEDURAL 3D PET
-// ======================================
-
 const host = $('pet-canvas');
 
 const scene = new THREE.Scene();
@@ -342,15 +338,11 @@ scene.add(
 );
 
 const key = new THREE.DirectionalLight(0xffffff, 3.0);
-
 key.position.set(3, 5, 5);
-
 scene.add(key);
 
 const rim = new THREE.PointLight(0x55ddee, 16, 12);
-
 rim.position.set(-3, 2, 3);
-
 scene.add(rim);
 
 const floor = new THREE.Mesh(
@@ -365,11 +357,9 @@ const floor = new THREE.Mesh(
 floor.rotation.x = -Math.PI / 2;
 floor.position.y = -1.05;
 floor.scale.set(1.35, 1, 0.7);
-
 scene.add(floor);
 
 const petRoot = new THREE.Group();
-
 scene.add(petRoot);
 
 const mats = {
@@ -377,30 +367,24 @@ const mats = {
         color: 0xf49b55,
         roughness: 0.75
     }),
-
     light: new THREE.MeshStandardMaterial({
         color: 0xffd2a1,
         roughness: 0.8
     }),
-
     dark: new THREE.MeshStandardMaterial({
         color: 0x34283a,
         roughness: 0.5
     }),
-
     white: new THREE.MeshStandardMaterial({
         color: 0xffffff
     }),
-
     black: new THREE.MeshStandardMaterial({
         color: 0x171827,
         roughness: 0.25
     }),
-
     pink: new THREE.MeshStandardMaterial({
         color: 0xf28ca7
     }),
-
     accent: new THREE.MeshStandardMaterial({
         color: 0x8ddcf0,
         metalness: 0.15,
@@ -412,24 +396,17 @@ const sphere = new THREE.SphereGeometry(1, 32, 24);
 
 function blob(parent, mat, pos, scale) {
     const m = new THREE.Mesh(sphere, mat);
-
     m.position.set(...pos);
     m.scale.set(...scale);
-
     parent.add(m);
-
     return m;
 }
 
 function makePet(type) {
-
     petRoot.clear();
 
     const g = new THREE.Group();
-
     petRoot.add(g);
-
-    // Same pet design: CAT
 
     const animalMats = {
         cat: [0xf49b55, 0xffd2a1]
@@ -445,18 +422,11 @@ function makePet(type) {
         roughness: 0.82
     });
 
-    // Body
     blob(g, coat, [0, -0.28, 0], [0.92, 1.03, 0.68]);
-
-    // Belly
     blob(g, belly, [0, -0.42, 0.48], [0.57, 0.65, 0.22]);
-
-    // Head
     blob(g, coat, [0, 0.73, 0.04], [0.73, 0.69, 0.62]);
 
-    // Cat ears
     for (const s of [-1, 1]) {
-
         const ear = blob(
             g,
             coat,
@@ -474,14 +444,10 @@ function makePet(type) {
         );
     }
 
-    // Snout
     blob(g, belly, [0, 0.52, 0.59], [0.32, 0.22, 0.25]);
-
     blob(g, mats.pink, [0, 0.64, 0.81], [0.08, 0.06, 0.05]);
 
-    // Eyes
     for (const s of [-1, 1]) {
-
         blob(
             g,
             mats.white,
@@ -496,7 +462,6 @@ function makePet(type) {
             [0.075, 0.105, 0.045]
         );
 
-        // Feet
         blob(
             g,
             coat,
@@ -505,10 +470,8 @@ function makePet(type) {
         );
     }
 
-    // Nose
     blob(g, mats.dark, [0, 0.48, 0.73], [0.07, 0.055, 0.045]);
 
-    // Tail
     const tail = blob(
         g,
         coat,
@@ -525,7 +488,6 @@ function makePet(type) {
         [0.19, 0.2, 0.2]
     );
 
-    // Floating ring
     const ring = new THREE.Mesh(
         new THREE.TorusGeometry(1.45, 0.012, 8, 80),
         new THREE.MeshBasicMaterial({
@@ -537,49 +499,33 @@ function makePet(type) {
 
     ring.rotation.x = 1.25;
     ring.position.y = -0.1;
-
     g.add(ring);
 
-    // Keep a reference to the fur material
     g.userData.coat = coat;
 
     return g;
 }
 
-
-// ======================================
-// PET ANIMATION AND MOOD COLORS
-// ======================================
-
 let activeType = 'cat';
-
 let pet = makePet(activeType);
-
 let clock = new THREE.Clock();
 
 function resize() {
-
     const w = Math.max(1, host.clientWidth);
     const h = Math.max(1, host.clientHeight);
 
     renderer.setSize(w, h, false);
-
     camera.aspect = w / h;
-
     camera.updateProjectionMatrix();
 }
 
 new ResizeObserver(resize).observe(host);
-
 resize();
 
 function animate() {
-
     requestAnimationFrame(animate);
 
     const t = clock.getElapsedTime();
-
-    // Always the same CAT
     const wanted = 'cat';
 
     if (wanted !== activeType) {
@@ -587,31 +533,23 @@ function animate() {
         pet = makePet(activeType);
     }
 
-    // Change the actual fur color according to the mood
     const coatColor =
         moodInfo[state.mood]?.color || moodInfo.happy.color;
 
     pet.userData.coat.color.set(coatColor);
 
-    // Sleeping animation
     const bob =
         state.mood === 'sleeping'
             ? Math.sin(t * 1.2) * 0.035
             : Math.sin(t * 2.1) * 0.09;
 
     pet.position.y = bob;
-
     pet.rotation.y = Math.sin(t * 0.7) * 0.13;
 
-    // Scared animation
     if (state.mood === 'scared') {
-
         pet.position.x = Math.sin(t * 18) * 0.035;
-
         pet.rotation.z = Math.sin(t * 18) * 0.025;
-
     } else {
-
         pet.position.x = 0;
 
         pet.rotation.z =
